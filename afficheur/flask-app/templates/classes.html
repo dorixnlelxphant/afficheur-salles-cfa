@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_liste.html" import liste_geree %}
+{% block titre %}Classes et salles{% endblock %}
+{% block sous_titre %}Ce que vous ajoutez ici apparaît aussitôt dans l’affichage du jour. Les flèches règlent l’ordre des classes sur la télé.{% endblock %}
+
+{% block contenu %}
+<div class="deux-listes">
+  {{ liste_geree("classes", "Classes", "Nouvelle classe", "SIO 3", classes, modifier, supprimer, "classes_salles") }}
+  {{ liste_geree("salles", "Salles", "Nouvelle salle", "Salle 205", salles, modifier, supprimer, "classes_salles") }}
+</div>
+{% endblock %}

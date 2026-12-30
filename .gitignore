@@ -1,0 +1,22 @@
+# Données et logs générés sur la machine
+afficheur/data/
+afficheur/logs/
+*.db
+*.db-wal
+*.db-shm
+
+# Secrets
+.env
+*.pem
+*.key
+
+# Logos de l'établissement (non publiés, à déposer sur le serveur)
+afficheur/flask-app/static/logo-*.png
+
+# Rapports d'audit (contiennent des infos sur la machine)
+audit-*.txt
+
+# Python
+__pycache__/
+*.pyc
+.venv/

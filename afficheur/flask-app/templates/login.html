@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Connexion – Afficheur ICFA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+  <main class="page-login">
+    <img class="logo-campus" src="{{ url_for('static', filename='logo-campus.png') }}" alt="Campus Saint-François">
+
+    <form class="carte-login" method="post" action="{{ url_for('login') }}">
+      <img class="logo-icfa" src="{{ url_for('static', filename='logo-icfa.png') }}" alt="ICFA">
+      <h1>Gérer l’affichage des salles</h1>
+
+      {% if erreur %}<p class="erreur" role="alert">{{ erreur }}</p>{% endif %}
+
+      <!-- Jeton anti-CSRF, invisible -->
+      <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+
+      <div class="champ">
+        <label for="identifiant">Identifiant</label>
+        <input id="identifiant" name="identifiant" type="text" autocomplete="username" required autofocus>
+      </div>
+      <div class="champ">
+        <label for="motdepasse">Mot de passe</label>
+        <input id="motdepasse" name="motdepasse" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="bouton" type="submit">Se connecter</button>
+    </form>
+  </main>
+</body>
+</html>

@@ -1,0 +1,70 @@
+{#
+  Une liste qu'on peut gérer : ajouter, modifier, supprimer (et réordonner pour les classes).
+  liste     : "classes", "salles" ou "mots"
+  elements  : les lignes de la base
+  modifier / supprimer : "classes:3" quand on est en train de modifier / supprimer cet élément
+#}
+{% macro liste_geree(liste, titre, etiquette, exemple, elements, modifier, supprimer, page, maxi=40) %}
+<section class="carte" id="{{ liste }}">
+  <h2>{{ titre }}</h2>
+
+  <form class="ajout" method="post" action="{{ url_for('ajouter', liste=liste) }}">
+    <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+    <div class="champ">
+      <label for="ajout-{{ liste }}">{{ etiquette }}</label>
+      <input id="ajout-{{ liste }}" name="texte" type="text" maxlength="{{ maxi }}" placeholder="{{ exemple }}" required>
+    </div>
+    <button class="bouton" type="submit">Ajouter</button>
+  </form>
+
+  <ul class="elements">
+    {% for e in elements %}
+      {% set texte = e.nom if liste != "mots" else e.texte %}
+      {% set cle = liste ~ ":" ~ e.id %}
+      <li class="element">
+        {% if modifier == cle %}
+          {# Mode modification : un champ prérempli #}
+          <form class="ligne-edition" method="post" action="{{ url_for('modifier', liste=liste, id_=e.id) }}">
+            <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+            <input name="texte" type="text" maxlength="{{ maxi }}" value="{{ texte }}" aria-label="Nouveau texte" required autofocus>
+            <button class="bouton" type="submit">Enregistrer</button>
+            <a class="annuler" href="{{ url_for(page) }}#{{ liste }}">Annuler</a>
+          </form>
+
+        {% elif supprimer == cle %}
+          {# Mode suppression : on demande confirmation #}
+          <form class="ligne-edition" method="post" action="{{ url_for('supprimer', liste=liste, id_=e.id) }}">
+            <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+            <span class="question">
+              Supprimer « {{ texte }} » ?
+              {% if liste == "salles" %}Elle sera retirée des classes qui l’utilisent.{% endif %}
+            </span>
+            <button class="bouton bouton-danger" type="submit">Supprimer</button>
+            <a class="annuler" href="{{ url_for(page) }}#{{ liste }}">Annuler</a>
+          </form>
+
+        {% else %}
+          <span class="texte-element">{{ texte }}</span>
+          <span class="actions">
+            {% if liste == "classes" %}
+              {# Flèches pour changer l'ordre d'affichage sur la télé #}
+              <form method="post" action="{{ url_for('deplacer', id_=e.id, sens='monter') }}">
+                <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+                <button class="bouton-lien" type="submit" aria-label="Monter {{ texte }}" {% if loop.first %}disabled{% endif %}>↑</button>
+              </form>
+              <form method="post" action="{{ url_for('deplacer', id_=e.id, sens='descendre') }}">
+                <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+                <button class="bouton-lien" type="submit" aria-label="Descendre {{ texte }}" {% if loop.last %}disabled{% endif %}>↓</button>
+              </form>
+            {% endif %}
+            <a class="bouton-lien" href="{{ url_for(page, modifier=cle) }}#{{ liste }}" aria-label="Modifier {{ texte }}">Modifier</a>
+            <a class="bouton-lien danger" href="{{ url_for(page, supprimer=cle) }}#{{ liste }}" aria-label="Supprimer {{ texte }}">Supprimer</a>
+          </span>
+        {% endif %}
+      </li>
+    {% else %}
+      <li class="element vide">La liste est vide.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endmacro %}

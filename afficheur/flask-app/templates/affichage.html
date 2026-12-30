@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block titre %}Affichage du jour{% endblock %}
+{% block sous_titre %}Choisissez une salle : la télé change toute seule en quelques secondes.{% endblock %}
+
+{% macro choix(classe, moment, libelle) %}
+  {# Liste déroulante d'une classe pour un moment (matin ou aprem) #}
+  {% set actuel = classe[moment] or "" %}
+  <select data-classe="{{ classe.id }}" data-moment="{{ moment }}"
+          aria-label="{{ classe.nom }}, {{ libelle }}">
+    <option value="" {% if not actuel %}selected{% endif %}>—</option>
+    <optgroup label="Salles">
+      {% for s in salles %}
+        <option value="salle:{{ s.id }}" {% if actuel == 'salle:%d' % s.id %}selected{% endif %}>{{ s.nom }}</option>
+      {% endfor %}
+    </optgroup>
+    <optgroup label="Sans salle">
+      {% for code, texte in statuts.items() %}
+        <option value="statut:{{ code }}" {% if actuel == 'statut:' ~ code %}selected{% endif %}>{{ texte }}</option>
+      {% endfor %}
+    </optgroup>
+  </select>
+{% endmacro %}
+
+{% block contenu %}
+<div class="deux-colonnes">
+  <section class="carte planning">
+    <p id="alerte" class="alerte" role="status" {% if not conflits.alertes %}hidden{% endif %}>
+      {{ conflits.alertes | join(" ") }}
+    </p>
+
+    {% if classes %}
+      <div class="ligne-planning entete-planning" aria-hidden="true">
+        <span>Classe</span><span>Matin</span><span>Après-midi</span>
+      </div>
+      {% for c in classes %}
+        <div class="ligne-planning">
+          <strong class="nom-classe">{{ c.nom }}</strong>
+          {{ choix(c, "matin", "matin") }}
+          {{ choix(c, "aprem", "après-midi") }}
+        </div>
+      {% endfor %}
+    {% else %}
+      <p>Aucune classe pour l’instant. <a href="{{ url_for('classes_salles') }}">Ajoutez-en une</a>.</p>
+    {% endif %}
+  </section>
+
+  <div class="colonne-droite">
+    <section class="carte">
+      <h2>Petit mot</h2>
+      <p class="mot-actuel">{{ mot }}</p>
+      <form method="post" action="{{ url_for('mot_hasard') }}">
+        <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+        <button class="bouton pleine-largeur" type="submit">Nouveau mot au hasard</button>
+      </form>
+      <form class="mot-perso" method="post" action="{{ url_for('mot_perso') }}">
+        <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+        <label for="texte">Ou écrire le vôtre</label>
+        <textarea id="texte" name="texte" rows="2" maxlength="160"
+                  placeholder="Bon courage aux SIO 2 pour l’oral !"></textarea>
+        <button class="bouton bouton-secondaire pleine-largeur" type="submit">Afficher ce mot</button>
+      </form>
+    </section>
+
+    <section class="carte">
+      <p id="etat" class="etat" role="status">La télé est à jour.</p>
+      <a href="{{ url_for('tv') }}" target="_blank" rel="noopener">Voir l’écran télé</a>
+    </section>
+  </div>
+</div>
+
+<script>
+  // Cases à surligner au chargement (salle prise deux fois)
+  const CONFLITS = {{ conflits | tojson }};
+</script>
+<script src="{{ url_for('static', filename='admin.js') }}"></script>
+{% endblock %}

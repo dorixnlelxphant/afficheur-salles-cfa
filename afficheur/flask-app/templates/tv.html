@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Afficheur ICFA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='tv.css') }}">
+</head>
+<body>
+  <!-- La "scène" fait toujours 1920×1080 ; tv.js l'agrandit ou la réduit pour remplir l'écran -->
+  <div id="scene">
+    <header class="bandeau">
+      <div class="logo logo-icfa">
+        <img src="{{ url_for('static', filename='logo-icfa.png') }}" alt="ICFA">
+      </div>
+      <div class="logo logo-campus">
+        <img src="{{ url_for('static', filename='logo-campus.png') }}" alt="Campus Saint-François">
+      </div>
+      <p id="mot" class="mot"></p>
+      <div class="horloge">
+        <div id="heure" class="heure">--:--</div>
+        <div id="date" class="date"></div>
+      </div>
+    </header>
+
+    <main class="planning">
+      <div class="ligne entete">
+        <span>Classe</span><span>Matin</span><span>Après-midi</span>
+      </div>
+      <!-- Les lignes des classes sont ajoutées ici par tv.js -->
+      <div id="classes" class="classes"></div>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='tv.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+services:
+  flask:
+    build: ./flask-app
+    container_name: flask-app
+    restart: unless-stopped
+    volumes:
+      - ./data:/app/data            # la base SQLite reste sur le Pi, hors du conteneur
+    networks: [interne]
+
+  nginx:
+    image: nginx:stable-alpine
+    container_name: nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"                     # seul port publié
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./logs/nginx:/var/log/nginx # logs lisibles depuis le Pi, pour Fail2ban
+    depends_on: [flask]
+    networks: [interne, public]
+
+networks:
+  interne:
+    internal: true                  # Flask n'a pas accès à l'extérieur
+  public: {}

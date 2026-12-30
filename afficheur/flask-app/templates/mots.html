@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "_liste.html" import liste_geree %}
+{% block titre %}Petits mots{% endblock %}
+{% block sous_titre %}La télé pioche dans cette liste quand vous demandez un mot au hasard ({{ mots | length }} mots).{% endblock %}
+
+{% block contenu %}
+  {{ liste_geree("mots", "Liste des mots", "Nouveau petit mot", "Votre phrase", mots, modifier, supprimer, "mots", maxi=160) }}
+{% endblock %}

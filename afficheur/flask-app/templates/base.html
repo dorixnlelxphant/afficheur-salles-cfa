@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>{% block titre %}{% endblock %} – Afficheur ICFA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Jeton CSRF, lu par admin.js pour ses envois -->
+  <meta name="csrf" content="{{ jeton_csrf() }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+  {% set pages = [("admin", "Affichage"), ("classes_salles", "Classes et salles"), ("mots", "Petits mots")] %}
+  <header class="barre">
+    <div class="barre-contenu">
+      <img src="{{ url_for('static', filename='logo-campus.png') }}" alt="Campus Saint-François">
+      <nav class="menu" aria-label="Menu">
+        {% for route, nom in pages %}
+          <a href="{{ url_for(route) }}" {% if request.endpoint == route %}aria-current="page"{% endif %}>{{ nom }}</a>
+        {% endfor %}
+      </nav>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+        <button class="bouton-lien deconnexion" type="submit">Se déconnecter</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="contenu">
+    <div>
+      <h1>{{ self.titre() }}</h1>
+      <p class="sous-titre">{% block sous_titre %}{% endblock %}</p>
+    </div>
+
+    {# Messages de confirmation ou d'erreur après une action #}
+    {% for categorie, message in get_flashed_messages(with_categories=true) %}
+      <p class="{{ 'erreur' if categorie == 'erreur' else 'succes' }}" role="status">{{ message }}</p>
+    {% endfor %}
+
+    {% block contenu %}{% endblock %}
+  </main>
+</body>
+</html>
